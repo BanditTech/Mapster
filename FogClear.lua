@@ -1120,22 +1120,17 @@ function FogClear:OnInitialize()
 end
 
 function FogClear:OnEnable()
-	self:RawHook("GetNumMapOverlays", true)
-	self:RawHook("WorldMapFrame_Update", true)
+	self:SecureHook("WorldMapFrame_Update", "UpdateWorldMapOverlays")
 
 	if not IsAddOnLoaded("Blizzard_BattlefieldMinimap") then
 		self:RegisterEvent("ADDON_LOADED", function(event, addon)
 			if addon == "Blizzard_BattlefieldMinimap" then
 				FogClear:UnregisterEvent("ADDON_LOADED")
-				FogClear:RawHook("BattlefieldMinimap_Update", true)
+				FogClear:SecureHook("BattlefieldMinimap_Update", "UpdateBattlefieldMinimapOverlays")
 			end
 		end)
 	else
-		self:RawHook("BattlefieldMinimap_Update", true)
-
-		if BattlefieldMinimap:IsShown() then
-			BattlefieldMinimap_Update()
-		end
+		self:SecureHook("BattlefieldMinimap_Update", "UpdateBattlefieldMinimapOverlays")
 	end
 
 	if WorldMapFrame:IsShown() then
@@ -1178,7 +1173,7 @@ end
 
 function FogClear:GetNumMapOverlays()
 	if NUM_WORLDMAP_OVERLAYS == 0 then
-		return self.hooks.GetNumMapOverlays()
+		return GetNumMapOverlays()
 	end
 	return 0
 end
@@ -1192,12 +1187,10 @@ function FogClear:RealHasOverlays()
 end
 
 function FogClear:WorldMapFrame_Update()
-	self.hooks.WorldMapFrame_Update()
 	self:UpdateWorldMapOverlays()
 end
 
 function FogClear:BattlefieldMinimap_Update()
-	self.hooks.BattlefieldMinimap_Update()
 	self:UpdateBattlefieldMinimapOverlays()
 end
 
@@ -1210,7 +1203,7 @@ local function updateOverlayTextures(frame, frameName, scale, alphaMod)
 	local pathPrefix = "Interface\\WorldMap\\"..mapFileName.."\\"
 	local overlayMap = self.overlays[mapFileName]
 
-	local numOverlays = self.hooks.GetNumMapOverlays()
+	local numOverlays = GetNumMapOverlays()
 	local pathLen = strlen(pathPrefix) + 1
 
 	for i=1, numOverlays do
